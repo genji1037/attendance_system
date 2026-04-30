@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考勤表</title>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 50%, #ffd0e8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 120px;
+            height: 100px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='55' rx='35' ry='28' fill='white' stroke='%23ff69b4' stroke-width='2'/%3E%3Ccircle cx='35' cy='50' r='4' fill='%23333'/%3E%3Ccircle cx='65' cy='50' r='4' fill='%23333'/%3E%3Cellipse cx='50' cy='58' rx='5' ry='3' fill='%23ff69b4'/%3E%3Cpath d='M48 62 Q50 65 52 62' stroke='%23333' stroke-width='1.5' fill='none'/%3E%3Cellipse cx='22' cy='35' rx='10' ry='12' fill='white' stroke='%23ff69b4' stroke-width='2'/%3E%3Cellipse cx='78' cy='35' rx='10' ry='12' fill='white' stroke='%23ff69b4' stroke-width='2'/%3E%3Ccircle cx='50' cy='20' r='8' fill='%23ff69b4'/%3E%3Cpath d='M20 75 Q30 70 35 80' stroke='%23ff69b4' stroke-width='2' fill='none'/%3E%3Cpath d='M80 75 Q70 70 65 80' stroke='%23ff69b4' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat center;
+            background-size: contain;
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 8px 32px rgba(255, 105, 180, 0.2);
+            border: 3px solid #ffb6d9;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 50px;
+            height: 50px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Ccircle cx='25' cy='25' r='20' fill='none' stroke='%23ffb6d9' stroke-width='2' stroke-dasharray='5,5'/%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .header h1 {
+            color: #ff69b4;
+            font-size: 2.5em;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 6px 24px rgba(255, 105, 180, 0.15);
+            border: 2px solid #ffd0e8;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            color: #ff69b4;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        select, input[type="text"] {
+            padding: 10px 15px;
+            border: 2px solid #ffb6d9;
+            border-radius: 12px;
+            font-size: 0.95em;
+            color: #666;
+            background: #fff9fc;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: #ff69b4;
+            box-shadow: 0 0 10px rgba(255, 105, 180, 0.3);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.5);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #7bdcb5, #4ecdc4);
+            color: white;
+            box-shadow: 0 4px 15px rgba(123, 220, 181, 0.4);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(123, 220, 181, 0.5);
+        }
+
+        .attendance-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(255, 105, 180, 0.15);
+            border: 2px solid #ffd0e8;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            color: #ff69b4;
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 8px;
+            height: 25px;
+            background: linear-gradient(180deg, #ff69b4, #ffb6d9);
+            border-radius: 4px;
+        }
+
+        .employee-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .employee-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #ffeef8, #ffd0e8);
+            border: 2px solid #ffb6d9;
+            border-radius: 20px;
+            color: #ff1493;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .employee-tag .remove-btn {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ff69b4;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .employee-tag .remove-btn:hover {
+            background: #ff1493;
+            transform: scale(1.1);
+        }
+
+        .attendance-table-wrapper {
+            overflow-x: auto;
+            border-radius: 15px;
+            border: 2px solid #ffd0e8;
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85em;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            border: 1px solid #ffd0e8;
+            padding: 8px;
+            text-align: center;
+            min-width: 35px;
+        }
+
+        .attendance-table th {
+            background: linear-gradient(180deg, #ffb6d9, #ff9ecf);
+            color: white;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+        }
+
+        .attendance-table th:first-child {
+            min-width: 100px;
+            background: linear-gradient(180deg, #ff69b4, #ff1493);
+        }
+
+        .attendance-table td:first-child {
+            background: #fff5f9;
+            font-weight: 600;
+            color: #ff1493;
+            position: sticky;
+            left: 0;
+            z-index: 1;
+        }
+
+        .attendance-table tr:nth-child(even) td:not(:first-child) {
+            background: #fff9fc;
+        }
+
+        .attendance-table tr:hover td:not(:first-child) {
+            background: #ffeef8;
+        }
+
+        .day-cell {
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 4px;
+            user-select: none;
+        }
+
+        .day-cell:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .type-present { background: #7bdcb5 !important; color: white; }
+        .type-sick { background: #ffd93d !important; color: #333; }
+        .type-personal { background: #6bcf7f !important; color: white; }
+        .type-absent { background: #ff6b6b !important; color: white; }
+        .type-welfare { background: #c084fc !important; color: white; }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff9fc;
+            border-radius: 12px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+            color: #666;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .legend-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .legend-item.selected {
+            border-color: #ff69b4;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.5);
+            transform: scale(1.05);
+        }
+
+        .legend-item .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .legend-hint {
+            width: 100%;
+            text-align: center;
+            color: #999;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        .stats-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(255, 105, 180, 0.15);
+            border: 2px solid #ffd0e8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ffeef8, #fff5f9);
+            border-radius: 15px;
+            padding: 15px;
+            border: 2px solid #ffd0e8;
+        }
+
+        .stat-card h4 {
+            color: #ff69b4;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 0.9em;
+            color: #666;
+            border-bottom: 1px dashed #ffd0e8;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            color: #ff1493;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.3);
+            border: 3px solid #ffb6d9;
+            text-align: center;
+        }
+
+        .modal-title {
+            color: #ff69b4;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+        }
+
+        .modal-text {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 1em;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .decoration {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.3;
+        }
+
+        .decoration-1 {
+            bottom: 20px;
+            left: 20px;
+            width: 100px;
+            height: 80px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cellipse cx='50' cy='45' rx='30' ry='24' fill='white' stroke='%23ff69b4' stroke-width='2'/%3E%3Ccircle cx='40' cy='42' r='3' fill='%23333'/%3E%3Ccircle cx='60' cy='42' r='3' fill='%23333'/%3E%3Cellipse cx='50' cy='48' rx='4' ry='3' fill='%23ff69b4'/%3E%3Cpath d='M48 52 Q50 54 52 52' stroke='%23333' stroke-width='1.5' fill='none'/%3E%3Cellipse cx='22' cy='28' rx='8' ry='10' fill='white' stroke='%23ff69b4' stroke-width='2'/%3E%3Cellipse cx='78' cy='28' rx='8' ry='10' fill='white' stroke='%23ff69b4' stroke-width='2'/%3E%3Ccircle cx='50' cy='15' r='6' fill='%23ff69b4'/%3E%3C/svg%3E") no-repeat center;
+            background-size: contain;
+        }
+
+        .decoration-2 {
+            top: 50%;
+            right: 10px;
+            width: 60px;
+            height: 50px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 50'%3E%3Cpath d='M30 10 L35 25 L50 25 L38 35 L43 50 L30 40 L17 50 L22 35 L10 25 L25 25 Z' fill='%23ffb6d9' opacity='0.6'/%3E%3C/svg%3E") no-repeat center;
+            background-size: contain;
+            transform: rotate(15deg);
+        }
+
+        @media print {
+            body { background: white; }
+            .controls, .decoration { display: none; }
+            .container { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>考勤表</h1>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>年份:</label>
+                <select id="yearSelect"></select>
+            </div>
+            <div class="control-group">
+                <label>月份:</label>
+                <select id="monthSelect"></select>
+            </div>
+            <div class="control-group">
+                <input type="text" id="newEmployeeName" placeholder="输入员工姓名" maxlength="10">
+                <button class="btn btn-primary" onclick="addEmployee()">
+                    + 添加员工
+                </button>
+            </div>
+            <div class="control-group">
+                <button class="btn btn-success" onclick="exportToImage()">
+                    导出图片
+                </button>
+            </div>
+        </div>
+
+        <div id="exportContainer">
+            <div class="attendance-section">
+                <h2 class="section-title">员工列表</h2>
+                <div class="employee-list" id="employeeList"></div>
+
+                <h2 class="section-title" style="margin-top: 25px;">
+                    考勤表 <span id="currentMonthLabel"></span>
+                </h2>
+                <div class="attendance-table-wrapper" id="attendanceTableWrapper">
+                    <table class="attendance-table" id="attendanceTable">
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="legend" id="legend">
+                    <div class="legend-item" data-type="present">
+                        <div class="legend-color type-present"></div>
+                        <span>出勤</span>
+                    </div>
+                    <div class="legend-item" data-type="sick">
+                        <div class="legend-color type-sick"></div>
+                        <span>病假</span>
+                    </div>
+                    <div class="legend-item" data-type="personal">
+                        <div class="legend-color type-personal"></div>
+                        <span>事假</span>
+                    </div>
+                    <div class="legend-item" data-type="absent">
+                        <div class="legend-color type-absent"></div>
+                        <span>旷工</span>
+                    </div>
+                    <div class="legend-item" data-type="welfare">
+                        <div class="legend-color type-welfare"></div>
+                        <span>公司福利假</span>
+                    </div>
+                    <div class="legend-item" data-type="">
+                        <div class="legend-color" style="background: white;"></div>
+                        <span>清空</span>
+                    </div>
+                    <div class="legend-hint">👆 先点击选择上方类型，再点击表格单元格进行设置</div>
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <h2 class="section-title">考勤统计</h2>
+                <div class="stats-grid" id="statsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h3 class="modal-title">确认覆盖</h3>
+            <p class="modal-text" id="confirmText">该日期已有考勤记录，确定要覆盖吗？</p>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="confirmOverwrite()">确定</button>
+                <button class="btn" style="background: #ffb6d9; color: white;" onclick="closeConfirmModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ATTENDANCE_TYPES = {
+            present: { label: '出勤', class: 'type-present', name: '出勤' },
+            sick: { label: '病假', class: 'type-sick', name: '病假' },
+            personal: { label: '事假', class: 'type-personal', name: '事假' },
+            absent: { label: '旷工', class: 'type-absent', name: '旷工' },
+            welfare: { label: '福', class: 'type-welfare', name: '公司福利假' }
+        };
+
+        let employees = [];
+        let attendanceData = {};
+        let currentYear = new Date().getFullYear();
+        let currentMonth = new Date().getMonth() + 1;
+        let selectedType = null;
+        let pendingCell = null;
+        const STORAGE_KEY = 'attendance_data';
+
+        function init() {
+            loadFromStorage();
+            initYearMonthSelectors();
+            initLegend();
+            renderTable();
+            updateStats();
+        }
+
+        function autoSave() {
+            const data = {
+                employees,
+                attendanceData,
+                lastSave: new Date().toISOString()
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (data.employees) employees = data.employees;
+                    if (data.attendanceData) attendanceData = data.attendanceData;
+                } catch (err) {
+                    console.error('加载数据失败:', err);
+                }
+            }
+        }
+
+        function initYearMonthSelectors() {
+            const yearSelect = document.getElementById('yearSelect');
+            const monthSelect = document.getElementById('monthSelect');
+
+            for (let y = currentYear - 2; y <= currentYear + 2; y++) {
+                const option = document.createElement('option');
+                option.value = y;
+                option.textContent = y + '年';
+                if (y === currentYear) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+
+            for (let m = 1; m <= 12; m++) {
+                const option = document.createElement('option');
+                option.value = m;
+                option.textContent = m + '月';
+                if (m === currentMonth) option.selected = true;
+                monthSelect.appendChild(option);
+            }
+
+            yearSelect.addEventListener('change', (e) => {
+                currentYear = parseInt(e.target.value);
+                renderTable();
+                updateStats();
+            });
+
+            monthSelect.addEventListener('change', (e) => {
+                currentMonth = parseInt(e.target.value);
+                renderTable();
+                updateStats();
+            });
+        }
+
+        function initLegend() {
+            const legendItems = document.querySelectorAll('.legend-item');
+            legendItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const type = item.dataset.type;
+
+                    // 如果点击已选中的，则取消选择
+                    if (selectedType === type) {
+                        selectedType = null;
+                        item.classList.remove('selected');
+                    } else {
+                        // 移除其他选中状态
+                        legendItems.forEach(i => i.classList.remove('selected'));
+                        // 选中当前
+                        selectedType = type;
+                        item.classList.add('selected');
+                    }
+                });
+            });
+        }
+
+        function addEmployee() {
+            const input = document.getElementById('newEmployeeName');
+            const name = input.value.trim();
+
+            if (!name) {
+                alert('请输入员工姓名');
+                return;
+            }
+
+            if (employees.includes(name)) {
+                alert('该员工已存在');
+                return;
+            }
+
+            employees.push(name);
+            input.value = '';
+            renderEmployeeList();
+            renderTable();
+            updateStats();
+            autoSave();
+        }
+
+        function removeEmployee(name) {
+            if (!confirm(`确定要删除员工 "${name}" 吗？`)) return;
+
+            employees = employees.filter(e => e !== name);
+
+            const key = `${currentYear}-${currentMonth}`;
+            if (attendanceData[key]) {
+                delete attendanceData[key][name];
+            }
+
+            renderEmployeeList();
+            renderTable();
+            updateStats();
+            autoSave();
+        }
+
+        function renderEmployeeList() {
+            const container = document.getElementById('employeeList');
+            container.innerHTML = employees.map(name => `
+                <span class="employee-tag">
+                    ${name}
+                    <button class="remove-btn" onclick="removeEmployee('${name}')">×</button>
+                </span>
+            `).join('');
+        }
+
+        function getDaysInMonth(year, month) {
+            return new Date(year, month, 0).getDate();
+        }
+
+        function renderTable() {
+            const days = getDaysInMonth(currentYear, currentMonth);
+            const key = `${currentYear}-${currentMonth}`;
+
+            document.getElementById('currentMonthLabel').textContent = `(${currentYear}年${currentMonth}月)`;
+
+            const thead = document.getElementById('tableHead');
+            let headHtml = '<tr><th>员工</th>';
+            for (let d = 1; d <= days; d++) {
+                const dayOfWeek = new Date(currentYear, currentMonth - 1, d).getDay();
+                const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                const dayLabel = ['日', '一', '二', '三', '四', '五', '六'][dayOfWeek];
+                const weekendClass = isWeekend ? 'style="background: #ff85c0;"' : '';
+                headHtml += `<th ${weekendClass}>${d}<br><small>${dayLabel}</small></th>`;
+            }
+            headHtml += '</tr>';
+            thead.innerHTML = headHtml;
+
+            const tbody = document.getElementById('tableBody');
+            if (employees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="' + (days + 1) + '" style="text-align: center; padding: 30px; color: #999;">请先添加员工</td></tr>';
+                return;
+            }
+
+            let bodyHtml = '';
+            employees.forEach(employee => {
+                bodyHtml += `<tr><td>${employee}</td>`;
+                for (let d = 1; d <= days; d++) {
+                    const type = getAttendanceType(key, employee, d);
+                    const typeClass = type ? ATTENDANCE_TYPES[type]?.class || '' : '';
+                    const typeLabel = type ? ATTENDANCE_TYPES[type]?.label || '' : '';
+                    bodyHtml += `<td class="day-cell ${typeClass}" onclick="onCellClick('${employee}', ${d})" title="${employee} - ${currentMonth}月${d}日">${typeLabel}</td>`;
+                }
+                bodyHtml += '</tr>';
+            });
+            tbody.innerHTML = bodyHtml;
+        }
+
+        function getAttendanceType(key, employee, day) {
+            return attendanceData[key]?.[employee]?.[day] || '';
+        }
+
+        function onCellClick(employee, day) {
+            // 如果没有选择类型，提示用户先选择
+            if (selectedType === null) {
+                alert('请先点击下方考勤类型，再点击表格进行设置');
+                return;
+            }
+
+            const key = `${currentYear}-${currentMonth}`;
+            const currentType = getAttendanceType(key, employee, day);
+
+            // 如果已有值且不是清空操作，需要确认
+            if (currentType && selectedType !== '' && currentType !== selectedType) {
+                const currentTypeName = ATTENDANCE_TYPES[currentType]?.name || '空';
+                const newTypeName = selectedType ? ATTENDANCE_TYPES[selectedType]?.name : '空';
+                pendingCell = { employee, day, key };
+                document.getElementById('confirmText').textContent =
+                    `${employee} ${currentMonth}月${day}日 当前是"${currentTypeName}"，确定要改为"${newTypeName}"吗？`;
+                document.getElementById('confirmModal').classList.add('show');
+                return;
+            }
+
+            // 直接设置
+            setAttendanceType(employee, day, selectedType);
+        }
+
+        function confirmOverwrite() {
+            if (pendingCell) {
+                setAttendanceType(pendingCell.employee, pendingCell.day, selectedType);
+                pendingCell = null;
+            }
+            closeConfirmModal();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+            pendingCell = null;
+        }
+
+        function setAttendanceType(employee, day, type) {
+            const key = `${currentYear}-${currentMonth}`;
+            if (!attendanceData[key]) attendanceData[key] = {};
+            if (!attendanceData[key][employee]) attendanceData[key][employee] = {};
+
+            if (type) {
+                attendanceData[key][employee][day] = type;
+            } else {
+                delete attendanceData[key][employee][day];
+            }
+
+            renderTable();
+            updateStats();
+            autoSave();
+        }
+
+        function updateStats() {
+            const key = `${currentYear}-${currentMonth}`;
+            const container = document.getElementById('statsGrid');
+
+            if (employees.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; width: 100%;">暂无员工数据</p>';
+                return;
+            }
+
+            container.innerHTML = employees.map(employee => {
+                const stats = { present: 0, sick: 0, personal: 0, absent: 0, welfare: 0 };
+                const empData = attendanceData[key]?.[employee] || {};
+
+                Object.values(empData).forEach(type => {
+                    if (stats.hasOwnProperty(type)) stats[type]++;
+                });
+
+                const presentAndWelfare = stats.present + stats.welfare;
+
+                return `
+                    <div class="stat-card">
+                        <h4>${employee}</h4>
+                        <div class="stat-row">
+                            <span>出勤天数</span>
+                            <span class="stat-value" style="color: #7bdcb5;">${stats.present}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>病假天数</span>
+                            <span class="stat-value" style="color: #f4a460;">${stats.sick}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>事假天数</span>
+                            <span class="stat-value" style="color: #6bcf7f;">${stats.personal}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>旷工天数</span>
+                            <span class="stat-value" style="color: #ff6b6b;">${stats.absent}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>福利假天数</span>
+                            <span class="stat-value" style="color: #c084fc;">${stats.welfare}</span>
+                        </div>
+                        <div class="stat-row" style="background: linear-gradient(90deg, #ffeef8, #fff0f5); border-radius: 4px; padding: 6px 0;">
+                            <span><strong>出勤+福利假</strong></span>
+                            <span class="stat-value" style="color: #ff1493; font-size: 1.1em;">${presentAndWelfare}</span>
+                        </div>
+                        <div class="stat-row" style="border-top: 2px solid #ffd0e8; margin-top: 5px; padding-top: 8px;">
+                            <span><strong>总计</strong></span>
+                            <span class="stat-value">${stats.present + stats.sick + stats.personal + stats.absent + stats.welfare}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportToImage() {
+            const element = document.getElementById('exportContainer');
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '生成中...';
+            btn.disabled = true;
+
+            html2canvas(element, {
+                backgroundColor: '#ffffff',
+                scale: 2,
+                useCORS: true,
+                allowTaint: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `考勤表_${currentYear}年${currentMonth}月.png`;
+                link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }).catch(err => {
+                console.error('导出失败:', err);
+                alert('导出图片失败，请重试');
+                btn.textContent = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        document.getElementById('newEmployeeName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addEmployee();
+        });
+
+        document.getElementById('confirmModal').addEventListener('click', (e) => {
+            if (e.target.id === 'confirmModal') closeConfirmModal();
+        });
+
+        init();
+    </script>
+</body>
+</html>
